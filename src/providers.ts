@@ -1,6 +1,7 @@
 import {
   asArray,
   asRecord,
+  asString,
   collect,
   MAX_RESULTS,
   ProviderRequestError,
@@ -169,4 +170,35 @@ export const serper: SearchProvider = {
   },
 };
 
-export const PROVIDERS: readonly SearchProvider[] = [searxng, brave, kagi, perplexity, linkup, serper];
+export const staan: SearchProvider = {
+  id: "staan",
+  name: "Staan",
+  access: "key",
+  env: "STAAN_API_KEY",
+  async search(query, apiKey, context) {
+    const url = new URL("https://api.staan.ai/v2/search/web");
+    url.searchParams.set("q", query);
+    // Staan requires exactly 10; collect() caps the returned results at MAX_RESULTS.
+    url.searchParams.set("count", "10");
+    url.searchParams.set("market", "en-us");
+    // Semantically scored passages, reranked against the query. Results whose
+    // pages could not be fetched (or scored too low) come back with an empty
+    // `extra_snippets` and fall back to the plain snippet below.
+    url.searchParams.set("extra_snippets", "true");
+    url.searchParams.set("max_snippets", "5");
+    url.searchParams.set("min_score", "0.2");
+    const body = await requestJson(context, "Staan", url.toString(), {
+      method: "GET",
+      headers: bearer(apiKey),
+    });
+    return collect(asArray(asRecord(asRecord(body)?.web)?.results), (item) => {
+      const chunks = asArray(item.extra_snippets)
+        .map((chunk) => asString(asRecord(chunk)?.chunk))
+        .filter((chunk): chunk is string => chunk !== undefined);
+      const content = chunks.length > 0 ? chunks.join("\n\n") : item.snippet;
+      return toResult({ url: item.url, title: item.title, content, published: item.published_date });
+    });
+  },
+};
+
+export const PROVIDERS: readonly SearchProvider[] = [searxng, brave, kagi, perplexity, linkup, serper, staan];

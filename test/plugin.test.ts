@@ -92,7 +92,7 @@ describe("plugin", () => {
     const host = fakeHost({ brave: key("bk") });
     const cleanup = await plugin.setup(host.ctx);
 
-    expect([...host.integrations.keys()].sort()).toEqual(["brave", "kagi", "linkup", "perplexity-search", "searxng", "serper"]);
+    expect([...host.integrations.keys()].sort()).toEqual(["brave", "kagi", "linkup", "perplexity-search", "searxng", "serper", "staan"]);
     for (const integration of host.integrations.values()) expect(integration.metadata).toEqual(WEBSEARCH_INTEGRATION_METADATA);
     expect(host.integrations.get("searxng")!.methods).toContainEqual(expect.objectContaining({ type: "external", id: "server" }));
     expect(host.integrations.get("brave")!.methods).toContainEqual({ type: "env", names: ["BRAVE_API_KEY"] });

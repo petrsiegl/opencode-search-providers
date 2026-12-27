@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { MAX_CONTENT_CHARS, ProviderRequestError } from "../src/http.ts";
-import { brave, kagi, linkup, perplexity, searxng, searxngSearchUrl, serper, type SearchProvider } from "../src/providers.ts";
+import { brave, kagi, linkup, perplexity, searxng, searxngSearchUrl, serper, staan, type SearchProvider } from "../src/providers.ts";
 
 type Captured = { url: string; init: RequestInit };
 
@@ -133,6 +133,56 @@ describe("serper", () => {
     );
     expect(headers(captured[0]!.init).get("X-API-KEY")).toBe("sp");
     expect(results).toEqual([{ url: "https://s.example", title: "S", content: "Snip", time: {} }]);
+  });
+});
+
+describe("staan", () => {
+  test("asks for extra snippets with a bearer key and reads web.results", async () => {
+    const captured: Captured[] = [];
+    const results = await run(
+      staan,
+      "st",
+      fakeFetch(
+        200,
+        {
+          web: {
+            results: [
+              {
+                url: "https://st.example",
+                title: "Staan",
+                snippet: "Snip",
+                published_date: "2024-09-10T00:00:00.000Z",
+                extra_snippets: [
+                  { chunk: "First chunk", score: 0.91 },
+                  { chunk: "Second chunk", score: 0.78 },
+                ],
+              },
+            ],
+          },
+        },
+        captured,
+      ),
+    );
+    const url = new URL(captured[0]!.url);
+    expect(url.origin + url.pathname).toBe("https://api.staan.ai/v2/search/web");
+    expect(url.searchParams.get("q")).toBe("opencode plugins");
+    expect(url.searchParams.get("count")).toBe("10");
+    expect(url.searchParams.get("extra_snippets")).toBe("true");
+    expect(url.searchParams.get("max_snippets")).toBe("5");
+    expect(url.searchParams.get("min_score")).toBe("0.2");
+    expect(headers(captured[0]!.init).get("Authorization")).toBe("Bearer st");
+    expect(results).toEqual([
+      { url: "https://st.example", title: "Staan", content: "First chunk\n\nSecond chunk", time: { published: Date.parse("2024-09-10T00:00:00.000Z") } },
+    ]);
+  });
+
+  test("falls back to the snippet when there are no extra snippets", async () => {
+    const results = await run(
+      staan,
+      "st",
+      fakeFetch(200, { web: { results: [{ url: "https://st.example", title: "Staan", snippet: "Snip", extra_snippets: [] }] } }),
+    );
+    expect(results).toEqual([{ url: "https://st.example", title: "Staan", content: "Snip", time: {} }]);
   });
 });
 

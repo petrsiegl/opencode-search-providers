@@ -4,7 +4,7 @@
 [![Discord](https://img.shields.io/badge/Discord-join.svg?style=flat&labelColor=100F0F&color=8B7EC8&logo=discord&logoColor=FFFCF0)](https://discord.gg/ZYRSdnwwKA)
 [![License](https://img.shields.io/badge/license-MIT-black?style=flat&labelColor=100F0F&color=EC8B49)](LICENSE)
 
-More search providers for the `websearch` tool built into [OpenCode](https://opencode.ai) 2.x: your own SearXNG server, Brave Search, Kagi, Perplexity Search, Linkup and Serper.
+More search providers for the `websearch` tool built into [OpenCode](https://opencode.ai) 2.x: your own SearXNG server, Brave Search, Kagi, Perplexity Search, Linkup, Serper and Staan.
 
 They sit next to the providers OpenCode ships (Exa, Tavily, Parallel, Firecrawl, TinyFish). The agent keeps using the same `websearch` tool, so there's no MCP server to run and no extra tool for the model to learn.
 
@@ -18,8 +18,9 @@ They sit next to the providers OpenCode ships (Exa, Tavily, Parallel, Firecrawl,
 | Perplexity Search | An API key from [console.perplexity.ai](https://console.perplexity.ai) | None, $5 per 1,000 searches |
 | Linkup | An API key from [app.linkup.so](https://app.linkup.so) | $20 of credit each month for work email accounts |
 | Serper | An API key from [serper.dev](https://serper.dev) | 2,500 searches once |
+| Staan | An API key from [api.staan.ai](https://api.staan.ai) | Check the provider's page |
 
-Serper returns Google results. Kagi and Brave use their own indexes. Prices change, so check the provider's page before you rely on a number here.
+Serper returns Google results. Kagi and Brave use their own indexes. Staan fetches the result pages and reranks them by semantically scored passages (`extra_snippets`), which this plugin sends as the result text, falling back to the plain snippet when a page cannot be fetched. Prices change, so check the provider's page before you rely on a number here.
 
 A provider shows up in OpenCode only after you give it a key or a server URL. OpenCode's default choice, "any available provider", picks from every provider it knows and stays with the one it picked, so a provider without a key would fail your searches.
 
@@ -54,6 +55,7 @@ In [OpenChamber](https://github.com/openchamber/openchamber), install it from th
 | Perplexity Search | `PERPLEXITY_SEARCH_API_KEY` |
 | Linkup | `LINKUP_API_KEY` |
 | Serper | `SERPER_API_KEY` |
+| Staan | `STAAN_API_KEY` |
 
 Perplexity Search reads its own variable on purpose. `PERPLEXITY_API_KEY` is usually set for Perplexity's models, and reading it would turn on search billed to that key without you asking.
 
@@ -65,7 +67,7 @@ Then pick the provider, or keep "any available provider":
 }
 ```
 
-The ids are `searxng`, `brave`, `kagi`, `perplexity-search`, `linkup` and `serper`.
+The ids are `searxng`, `brave`, `kagi`, `perplexity-search`, `linkup`, `serper` and `staan`.
 
 ## SearXNG
 

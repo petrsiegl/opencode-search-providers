@@ -1,7 +1,7 @@
 {
   "name": "@openchamber/opencode-search-providers",
   "version": "1.0.0",
-  "description": "Web search providers for OpenCode's built-in websearch tool: SearXNG, Brave Search, Kagi, Perplexity Search, Linkup and Serper.",
+  "description": "Web search providers for OpenCode's built-in websearch tool: SearXNG, Brave Search, Kagi, Perplexity Search, Linkup, Serper and Staan.",
   "license": "MIT",
   "type": "module",
   "main": "./opencode-search-providers.js",
@@ -43,7 +43,8 @@
     "kagi",
     "perplexity",
     "linkup",
-    "serper"
+    "serper",
+    "staan"
   ],
   "engines": {
     "node": ">=20.3"
